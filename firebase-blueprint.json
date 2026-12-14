@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private RewardBee user profile storing points, completed task IDs, referral code, and email (PII isolated to owner).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in header and profile."
+        },
+        "email": {
+          "type": "string",
+          "description": "User Google account email (owner-only PII)."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile avatar URL from Google Sign-In."
+        },
+        "points": {
+          "type": "integer",
+          "description": "Current available redeemable coin balance."
+        },
+        "totalEarned": {
+          "type": "integer",
+          "description": "Lifetime cumulative coins earned."
+        },
+        "referralCode": {
+          "type": "string",
+          "description": "Unique immutable referral code for inviting friends."
+        },
+        "referredBy": {
+          "type": "string",
+          "description": "Optional referral code redeemed once by this user."
+        },
+        "completedTaskIds": {
+          "type": "array",
+          "description": "Bounded list of completed offer and task IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account was initialized (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "points",
+        "totalEarned",
+        "referralCode",
+        "completedTaskIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII leaderboard ranking document for a RewardBee user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name shown on the leaderboard."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional public avatar URL."
+        },
+        "points": {
+          "type": "integer",
+          "description": "Current coin score used for ranking."
+        },
+        "tasksCompleted": {
+          "type": "integer",
+          "description": "Count of completed tasks and offers."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Public listing visibility marker."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when entry was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest rank update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "points",
+        "tasksCompleted",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable ledger entry for earned coins, referral bonuses, or redemptions.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable description of the transaction."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["earn", "offer", "referral", "redeem"],
+          "description": "Category of the point movement."
+        },
+        "points": {
+          "type": "integer",
+          "description": "Positive coin amount moved."
+        },
+        "referenceId": {
+          "type": "string",
+          "description": "Optional related task, offer, or reward ID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the transaction (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "type",
+        "points",
+        "createdAt"
+      ]
+    },
+    "RedeemRequest": {
+      "title": "RedeemRequest",
+      "description": "User-submitted gift card or redeem code payout request.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "rewardId": {
+          "type": "string",
+          "description": "Identifier of the chosen reward item from config."
+        },
+        "rewardTitle": {
+          "type": "string",
+          "description": "Display name of the gift card or reward."
+        },
+        "rewardValue": {
+          "type": "string",
+          "description": "Monetary or voucher face value label."
+        },
+        "pointsCost": {
+          "type": "integer",
+          "description": "Coins deducted for this redemption request."
+        },
+        "deliveryInfo": {
+          "type": "string",
+          "description": "Email or payout destination provided by the user."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed", "cancelled"],
+          "description": "Current fulfillment status of the redeem request."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when request was submitted (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest status update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "rewardId",
+        "rewardTitle",
+        "rewardValue",
+        "pointsCost",
+        "deliveryInfo",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-only user profile document storing balance, email, referral code, and completed tasks."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII leaderboard entries queryable by signed-in users."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Owner-only immutable wallet transaction history."
+    },
+    "/users/{userId}/redeemRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/RedeemRequest" },
+      "description": "Owner-only gift card and redeem code payout requests."
+    }
+  }
+}

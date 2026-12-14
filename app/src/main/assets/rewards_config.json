@@ -1,0 +1,169 @@
+{
+  "referralBonusPoints": 100,
+  "offers": [
+    {
+      "id": "super_offer",
+      "title": "SUPER OFFER",
+      "subtitle": "Guaranteed",
+      "points": 900,
+      "buttonText": "Claim",
+      "style": "blue_purple",
+      "badge": "",
+      "url": "https://play.google.com/store/apps",
+      "description": "Open this featured partner offer and return to RewardBee to claim your guaranteed 900 coins."
+    },
+    {
+      "id": "mega_offer",
+      "title": "MEGA OFFER",
+      "subtitle": "Guaranteed",
+      "points": 900,
+      "buttonText": "Claim Now",
+      "style": "orange",
+      "badge": "MOST PAID",
+      "url": "https://play.google.com/store/apps",
+      "description": "Our top-paying partner offer. Visit the offer page and claim 900 guaranteed coins right away."
+    }
+  ],
+  "specialTasks": [
+    {
+      "id": "special_pay_app",
+      "title": "Download this app",
+      "appName": "PayQuick UPI",
+      "points": 250,
+      "iconLabel": "पे",
+      "iconBgHex": "#5F259F",
+      "category": "Finance",
+      "url": "https://play.google.com/store/apps",
+      "description": "Install PayQuick UPI and open it for 30 seconds to unlock 250 RewardBee coins."
+    },
+    {
+      "id": "special_rewards_club",
+      "title": "Download this app",
+      "appName": "Handy Perks",
+      "points": 200,
+      "iconLabel": "HP",
+      "iconBgHex": "#4C359D",
+      "category": "Lifestyle",
+      "url": "https://play.google.com/store/apps",
+      "description": "Download Handy Perks, browse one deal, and collect 200 coins."
+    },
+    {
+      "id": "special_jungle_rush",
+      "title": "Download this app",
+      "appName": "Jungle Rush",
+      "points": 200,
+      "iconLabel": "JR",
+      "iconBgHex": "#B86B25",
+      "category": "Games",
+      "url": "https://play.google.com/store/apps",
+      "description": "Install Jungle Rush and complete the intro level to earn 200 coins."
+    },
+    {
+      "id": "special_quiz_earn",
+      "title": "Download this app",
+      "appName": "Quiz n Earn",
+      "points": 200,
+      "iconLabel": "QnE",
+      "iconBgHex": "#7CB342",
+      "category": "Trivia",
+      "url": "https://play.google.com/store/apps",
+      "description": "Download Quiz n Earn and play one quick trivia round to earn 200 coins."
+    }
+  ],
+  "extraTasks": [
+    {
+      "id": "daily_checkin_bonus",
+      "title": "Daily RewardBee Check-In",
+      "appName": "RewardBee Daily",
+      "points": 100,
+      "iconLabel": "RB",
+      "iconBgHex": "#16A34A",
+      "category": "Daily",
+      "url": "https://play.google.com/store/apps",
+      "description": "Verify your daily activity check-in and earn an instant 100 coin bonus."
+    },
+    {
+      "id": "quick_poll_bonus",
+      "title": "Complete Quick Reward Poll",
+      "appName": "Partner Poll",
+      "points": 150,
+      "iconLabel": "QP",
+      "iconBgHex": "#0EA5E9",
+      "category": "Survey",
+      "url": "https://play.google.com/store/apps",
+      "description": "Answer 3 quick questions about your favorite rewards to earn 150 coins."
+    }
+  ],
+  "redeemOptions": [
+    {
+      "id": "gplay_50",
+      "title": "Google Play Gift Card",
+      "valueLabel": "₹50 Redeem Code",
+      "pointsCost": 500,
+      "brandKey": "google_play",
+      "badge": "POPULAR"
+    },
+    {
+      "id": "gplay_100",
+      "title": "Google Play Gift Card",
+      "valueLabel": "₹100 Redeem Code",
+      "pointsCost": 1000,
+      "brandKey": "google_play",
+      "badge": "BEST VALUE"
+    },
+    {
+      "id": "amazon_100",
+      "title": "Amazon Pay Gift Card",
+      "valueLabel": "₹100 Voucher",
+      "pointsCost": 1000,
+      "brandKey": "amazon",
+      "badge": ""
+    },
+    {
+      "id": "upi_250",
+      "title": "UPI Cash Voucher",
+      "valueLabel": "₹250 Transfer",
+      "pointsCost": 2400,
+      "brandKey": "upi",
+      "badge": "FAST"
+    },
+    {
+      "id": "game_500",
+      "title": "Pro Gaming Redeem Code",
+      "valueLabel": "₹500 Top-Up",
+      "pointsCost": 4800,
+      "brandKey": "gaming",
+      "badge": "VIP"
+    }
+  ],
+  "socialLinks": [
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "handle": "@rewardbee.official",
+      "url": "https://www.instagram.com/",
+      "colorHex": "#E1306C"
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram Channel",
+      "handle": "t.me/rewardbee_drops",
+      "url": "https://telegram.org/",
+      "colorHex": "#229ED9"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "handle": "RewardBee Tips & Drops",
+      "url": "https://www.youtube.com/",
+      "colorHex": "#FF0000"
+    },
+    {
+      "id": "twitter",
+      "name": "X (Twitter)",
+      "handle": "@RewardBeeApp",
+      "url": "https://x.com/",
+      "colorHex": "#111827"
+    }
+  ]
+}

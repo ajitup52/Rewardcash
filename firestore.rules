@@ -1,0 +1,210 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- ENTITY VALIDATION HELPERS ---
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.email is string && data.email.size() <= 120 &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.points is int && data.points >= 0 && data.points <= 10000000 &&
+             data.totalEarned is int && data.totalEarned >= 0 && data.totalEarned <= 10000000 &&
+             data.referralCode is string && data.referralCode.size() >= 4 && data.referralCode.size() <= 20 &&
+             data.referralCode.matches('^[A-Z0-9\\-]+$') &&
+             (!('referredBy' in data) || data.referredBy == null || (data.referredBy is string && data.referredBy.size() >= 4 && data.referredBy.size() <= 20 && data.referredBy.matches('^[A-Z0-9\\-]+$'))) &&
+             data.completedTaskIds is list && data.completedTaskIds.size() <= 200 &&
+             (data.completedTaskIds.size() == 0 || data.completedTaskIds[0] is string) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             data.points is int && data.points >= 0 && data.points <= 10000000 &&
+             data.tasksCompleted is int && data.tasksCompleted >= 0 && data.tasksCompleted <= 1000 &&
+             data.visibility is string && data.visibility == 'public' &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidWalletTransaction(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.type is string && data.type in ['earn', 'offer', 'referral', 'redeem'] &&
+             data.points is int && data.points > 0 && data.points <= 100000 &&
+             (!('referenceId' in data) || data.referenceId == null || (data.referenceId is string && data.referenceId.size() <= 100)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidRedeemRequest(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.rewardId is string && data.rewardId.size() >= 1 && data.rewardId.size() <= 64 &&
+             data.rewardTitle is string && data.rewardTitle.size() >= 1 && data.rewardTitle.size() <= 100 &&
+             data.rewardValue is string && data.rewardValue.size() >= 1 && data.rewardValue.size() <= 60 &&
+             data.pointsCost is int && data.pointsCost >= 50 && data.pointsCost <= 1000000 &&
+             data.deliveryInfo is string && data.deliveryInfo.size() >= 3 && data.deliveryInfo.size() <= 120 &&
+             data.status is string && data.status in ['pending', 'completed', 'cancelled'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- PRIVATE USER PROFILES (PII ISOLATED) ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'email', 'points', 'totalEarned', 'referralCode', 'completedTaskIds', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'points', 'totalEarned', 'referralCode', 'referredBy', 'completedTaskIds', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().points == 0 &&
+                       incoming().totalEarned == 0 &&
+                       incoming().completedTaskIds.size() == 0;
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().referralCode == existing().referralCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'points', 'totalEarned', 'referralCode', 'referredBy', 'completedTaskIds', 'createdAt', 'updatedAt']) && (
+                         // Action 1: Sync profile identity fields
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'updatedAt']) ||
+                         // Action 2: Claim task or offer reward
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['points', 'totalEarned', 'completedTaskIds', 'updatedAt']) &&
+                           incoming().points > existing().points &&
+                           incoming().points - existing().points <= 5000 &&
+                           incoming().totalEarned >= existing().totalEarned &&
+                           incoming().completedTaskIds.size() == existing().completedTaskIds.size() + 1
+                         ) ||
+                         // Action 3: Redeem friend's referral code (one-time)
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['points', 'totalEarned', 'referredBy', 'updatedAt']) &&
+                           !('referredBy' in existing()) &&
+                           'referredBy' in incoming() &&
+                           incoming().referredBy != existing().referralCode &&
+                           incoming().points - existing().points <= 500 &&
+                           incoming().points > existing().points &&
+                           incoming().totalEarned >= existing().totalEarned
+                         ) ||
+                         // Action 4: Deduct points for a redeem request
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['points', 'updatedAt']) &&
+                           incoming().points < existing().points &&
+                           incoming().points >= 0
+                         )
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- WALLET TRANSACTIONS SUBCOLLECTION ---
+      match /transactions/{transactionId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(transactionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(transactionId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'type', 'points', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'type', 'points', 'referenceId', 'createdAt']) &&
+                         isValidWalletTransaction(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // --- REDEEM REQUESTS SUBCOLLECTION ---
+      match /redeemRequests/{requestId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(requestId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(requestId) &&
+                         incoming().keys().hasAll(['userId', 'rewardId', 'rewardTitle', 'rewardValue', 'pointsCost', 'deliveryInfo', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'rewardId', 'rewardTitle', 'rewardValue', 'pointsCost', 'deliveryInfo', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidRedeemRequest(incoming(), userId) &&
+                         incoming().status == 'pending';
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(requestId) &&
+                         isValidRedeemRequest(incoming(), userId) &&
+                         existing().status == 'pending' &&
+                         incoming().status == 'cancelled' &&
+                         incoming().userId == existing().userId &&
+                         incoming().rewardId == existing().rewardId &&
+                         incoming().rewardTitle == existing().rewardTitle &&
+                         incoming().rewardValue == existing().rewardValue &&
+                         incoming().pointsCost == existing().pointsCost &&
+                         incoming().deliveryInfo == existing().deliveryInfo &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+        allow delete: if false;
+      }
+    }
+
+    // --- PUBLIC LEADERBOARD COLLECTION (ZERO PII) ---
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.visibility == 'public';
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'points', 'tasksCompleted', 'visibility', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'photoUrl', 'points', 'tasksCompleted', 'visibility', 'createdAt', 'updatedAt']) &&
+                       isValidLeaderboardEntry(incoming(), userId) &&
+                       incoming().points == 0 &&
+                       incoming().tasksCompleted == 0;
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidLeaderboardEntry(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().visibility == existing().visibility &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'photoUrl', 'points', 'tasksCompleted', 'visibility', 'createdAt', 'updatedAt']) && (
+                         // Action 1: Sync public profile details
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt']) ||
+                         // Action 2: Sync points and completed task count
+                         incoming().diff(existing()).affectedKeys().hasOnly(['points', 'tasksCompleted', 'updatedAt']) ||
+                         // Action 3: Sync points after referral or redeem
+                         incoming().diff(existing()).affectedKeys().hasOnly(['points', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+  }
+}

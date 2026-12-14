@@ -1,0 +1,61 @@
+<resources>
+    <string name="app_name">RewardBee</string>
+
+    <!-- Auth -->
+    <string name="auth_tagline">Earn Coins Every Minute</string>
+    <string name="auth_subtitle">Complete quick offers, climb the winners podium, and redeem real gift cards.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_wallet">Wallet</string>
+    <string name="nav_leaderboard">Leaderboard</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Home -->
+    <string name="banner_title">Get More\nReward</string>
+    <string name="banner_subtitle">in every minutes</string>
+    <string name="available_points_label">AVAILABLE POINTS</string>
+    <string name="redeem_points_button">REDEEM POINTS</string>
+    <string name="section_earn">/EARN</string>
+    <string name="section_special_for_you">/SPECIAL FOR YOU</string>
+    <string name="section_easy">/EASY</string>
+    <string name="invite_title">Invite your friends</string>
+    <string name="invite_subtitle">Get bonus points</string>
+    <string name="invite_now">Invite Now</string>
+    <string name="follow_title">Stay updated and\ndiscover new challenges</string>
+    <string name="follow_us">Follow Us!</string>
+    <string name="claimed_label">Claimed</string>
+    <string name="done_label">Done</string>
+
+    <!-- Tasks -->
+    <string name="tasks_screen_title">Tasks &amp; Offers</string>
+    <string name="tasks_filter_all">All</string>
+    <string name="tasks_filter_pending">Pending</string>
+    <string name="tasks_filter_completed">Completed</string>
+    <string name="tasks_open_and_claim">Open &amp; Claim</string>
+
+    <!-- Wallet -->
+    <string name="wallet_screen_title">My Wallet</string>
+    <string name="wallet_redeem_options">Redeem Rewards</string>
+    <string name="wallet_redeem_requests">Redeem Requests</string>
+    <string name="wallet_history">Transaction History</string>
+    <string name="wallet_redeem_action">Redeem</string>
+    <string name="wallet_empty_history">No transactions yet. Complete your first task to start earning coins!</string>
+
+    <!-- Leaderboard -->
+    <string name="leaderboard_screen_title">Leaderboard</string>
+    <string name="leaderboard_your_rank">Your Rank</string>
+    <string name="leaderboard_empty">Be the first RewardBee earner on the podium!</string>
+
+    <!-- Profile -->
+    <string name="profile_screen_title">Profile</string>
+    <string name="profile_referral_title">Your Referral Code</string>
+    <string name="profile_copy_code">Copy</string>
+    <string name="profile_share_code">Share</string>
+    <string name="profile_redeem_referral_title">Have a friend\'s referral code?</string>
+    <string name="profile_apply_code">Apply</string>
+    <string name="profile_logout">Sign Out</string>
+</resources>

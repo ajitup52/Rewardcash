@@ -1,0 +1,6 @@
+{
+  "name": "RewardBee",
+  "description": "Mobile rewards app to earn coins from offers and tasks, track live points, climb the leaderboard, and redeem gift cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
